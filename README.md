@@ -1,10 +1,18 @@
 # Switch Timing · 单键扫描时序分析
 
+[Open the interactive lab · 在线试用](https://yangmakes.github.io/switchtiming/) · [中文上手指南](docs/start-zh.md) · [Timing model](docs/model.md)
+
 A MoonBit library for developers of single-switch menus and timed games. Focus advances by itself. One press chooses the highlighted action. **Will the intended action still have focus when the input arrives?**
 
 Take a 110 ms focus slot. Reserve 13 ms at its start and 7 ms at its end. An input takes 11–100 ms to arrive. A press issued at 2 ms can land anywhere from 13 to 102 ms, inclusive. That is the only safe issuance time. Shorten that slot by just 1 ms and there is none.
 
 开发者可以检查每个操作能否留出足够的响应时间。输入延迟和前后缓冲都以整数毫秒建模。这个工具适合排查菜单、沟通面板或小游戏中的时间问题。实际体验仍需请使用者测试。
+
+## Try a one-millisecond experiment
+
+In the [lab](https://yangmakes.github.io/switchtiming/), choose **Left**. At 610 ms the highlight is still on the left. Why is the worst-case selection time 3540 ms? Move the start back just one millisecond. Now a press after the minimum 200 ms wait can land at 949 ms even with the maximum 140 ms delay. At 950 ms the reserved margin begins. A later request has to wait for the next lap.
+
+The site works in English and Chinese. Each experiment includes an exact JSON request. You can load it into the editor, run the compiled MoonBit engine locally and save a machine-readable report.
 
 ## Check a real request
 
@@ -75,7 +83,23 @@ plan.verify(worst, route)
 
 Use `plan.diagnose()` to distinguish an unreachable item from a blocked focus window before unwrapping optional results. The graph can contain submenus, repeated items, cycles and resets. The planner minimizes the worst guaranteed time, then the press count. Every page change is observed before the next press is scheduled.
 
-For a worked example, the proof and the input limits, see [the timing model](docs/model.md). The [public interface](src/pkg.generated.mbti) lists all types and methods. Run `sh tools/check.sh` to check four backends. A separate [per-tick reference](src/oracle_test.mbt) checks the fast algorithm across 16,552 initial phases.
+For a worked example, the proof and the input limits, see [the timing model](docs/model.md). The [public interface](src/pkg.generated.mbti) lists all types and methods. Run `sh tools/check.sh` to check four backends and the CLI. A separate [per-tick reference](src/oracle_test.mbt) checks the fast algorithm across 16,552 initial phases.
+
+## Run the lab locally
+
+```sh
+node tools/build.mjs
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
+```
+
+Open [localhost](http://127.0.0.1:8000/). Development requires the MoonBit toolchain. The static site uses no external scripts, services or fonts. Its optional DOM tests use pinned development dependencies with Node 22.15 or newer.
+
+```sh
+npm ci --prefix qa --ignore-scripts --no-audit --no-fund
+node --test qa/ui.test.mjs
+```
+
+These tests simulate the DOM, exercise a worker through Node's worker threads and check accessible structure. They do not simulate the visual layout or a hardware switch. The [manual Linux workflow](.github/workflows/verify.yml) verifies the toolchain downloads and runs the checks on a public source snapshot.
 
 ## Scope and license
 

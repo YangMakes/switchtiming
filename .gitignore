@@ -6,3 +6,6 @@
 *.log
 /docs/assets/engine.mjs
 /docs/assets/*.json
+/qa/node_modules/
+/docs/LICENSE.txt
+/docs/NOTICE.txt
