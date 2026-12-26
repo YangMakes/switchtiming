@@ -143,3 +143,23 @@ test "balance uses the same exact integer and identifier checks as audit" {
     assert_false(report.contains("conflict"))
   }
 }
+
+///|
+test "trace differentiates a reset from a selection and reports the clock disagreement" {
+  let raw =
+    #|{"version":1,"page":"q",
+    #|"pages":[{"id":"q","slots":[{"ms":1,"enter":"q"},{"ms":1,"select":"q"}]}],
+    #|"samples":[{"at":0,"select":"q"},{"at":1,"enter":"q"}]}
+  guard @json.parse(@wire.trace(raw)[:]) is Object(r) else {
+    fail("missing report")
+  }
+  @debug.assert_eq(r["status"], Json::string("shifted"))
+  @debug.assert_eq(r["on_clock"], Json::number(0))
+  @debug.assert_eq(r["best"], Json::number(2))
+  @debug.assert_eq(r["shift"], Json::number(1))
+  let bad = raw.replace(old="\"at\":1", new="\"at\":1.00000000000000001")
+  guard @json.parse(@wire.trace(bad)[:]) is Object(invalid) else {
+    fail("missing report")
+  }
+  @debug.assert_eq(invalid["status"], Json::string("invalid"))
+}

@@ -1,7 +1,7 @@
 ///|
 /// A switch press either completes a selection or starts the named page at
 /// phase zero, including when jumping back to the same page.
-#derive(Eq, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
 pub(all) enum Action {
   Select(String)
   Enter(String)

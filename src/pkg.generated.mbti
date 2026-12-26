@@ -21,10 +21,21 @@ pub(all) suberror InputError {
 }
 
 // Types and methods
-#derive(Eq, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
 pub(all) enum Action {
   Select(String)
   Enter(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Alignment {
+  period : Int32
+  total : Int32
+  on_clock : Int32
+  first_mismatch : Difference?
+  best : Int32
+  shift : Int32
+  offsets : Array[Interval]
 }
 
 #derive(Eq, @debug.Debug)
@@ -48,6 +59,14 @@ pub(all) enum Diagnosis {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) struct Difference {
+  index : Int32
+  at : Int32
+  expected : Action
+  observed : Action
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Hit {
   page : String
   phase : Int32
@@ -62,12 +81,19 @@ pub(all) struct Interval {
 }
 
 type Layout
+pub fn Layout::align(Self, String, Array[Observation]) -> Alignment raise InputError
 pub fn Layout::focus(Self, String, Int32) -> Action raise InputError
 pub fn Layout::items(Self) -> Array[String]
 pub fn Layout::pages(Self) -> Array[String]
 pub fn Layout::period(Self, String) -> Int32 raise InputError
 pub fn Layout::plan(Self, String, String, Timing) -> Plan raise InputError
 pub fn Layout::windows(Self, String, Timing) -> Array[Window] raise InputError
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Observation {
+  at : Int32
+  action : Action
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Page {

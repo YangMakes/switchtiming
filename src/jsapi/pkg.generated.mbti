@@ -6,6 +6,8 @@ pub fn audit(String) -> String
 
 pub fn balance(String) -> String
 
+pub fn trace(String) -> String
+
 // Errors
 
 // Types and methods

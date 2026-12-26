@@ -15,6 +15,14 @@ node tools/audit.mjs examples/panel.json
 
 Use [the CLI and JavaScript guide](docs/cli.md) for JSON fields, input validation, exit codes and replay options. The thin Node.js wrapper needs Node 20 or newer. The pure MoonBit package has no Node dependency.
 
+## Compare the model with a recording
+
+```sh
+node tools/audit.mjs --trace examples/trace.json
+```
+
+This deliberately failing log points to the first incorrect highlight at 1000 ms. [Reproduce the issue with two releases of a game](docs/traces.md). With 1440 simulation samples the old version had 16 discrepancies. The fixed version had none.
+
 ## Keep the four-second rotation
 
 ```sh

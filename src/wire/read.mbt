@@ -74,20 +74,40 @@ fn number_at(obj : Map[String, Json], field : String) -> Int32 raise BadRequest 
 }
 
 ///|
+fn read_action(obj : Map[String, Json]) -> @scan.Action raise BadRequest {
+  if obj.contains("enter") == obj.contains("select") {
+    raise BadRequest("expected exactly one of 'enter' or 'select'")
+  }
+  if obj.contains("enter") {
+    Enter(text_at(obj, "enter"))
+  } else {
+    Select(text_at(obj, "select"))
+  }
+}
+
+///|
+fn read_pages(obj : Map[String, Json]) -> @scan.Layout raise {
+  guard required(obj, "pages") is Array(pages) else {
+    raise BadRequest("pages must be an array")
+  }
+  let spec : Array[@scan.Page] = []
+  for value in pages {
+    let row = object_at(value, "page", ["id", "slots"])
+    spec.push({
+      id: text_at(row, "id"),
+      slots: read_slots(required(row, "slots")),
+    })
+  }
+  @scan.compile(spec)
+}
+
+///|
 fn read_slots(raw : Json) -> Array[@scan.Slot] raise BadRequest {
   guard raw is Array(values) else { raise BadRequest("slots must be an array") }
   let slots : Array[@scan.Slot] = []
   for value in values {
     let obj = object_at(value, "slot", ["ms", "select", "enter"])
-    if obj.contains("enter") == obj.contains("select") {
-      raise BadRequest("a slot needs exactly one of 'enter' or 'select'")
-    }
-    let action : @scan.Action = if obj.contains("enter") {
-      Enter(text_at(obj, "enter"))
-    } else {
-      Select(text_at(obj, "select"))
-    }
-    slots.push({ action, ms: number_at(obj, "ms"), })
+    slots.push({ action: read_action(obj), ms: number_at(obj, "ms"), })
   }
   slots
 }
@@ -131,17 +151,6 @@ fn read(text : String) -> Request raise {
   if number_at(obj, "version") != 1 {
     raise BadRequest("expected version 1")
   }
-  guard required(obj, "pages") is Array(pages) else {
-    raise BadRequest("pages must be an array")
-  }
-  let spec : Array[@scan.Page] = []
-  for value in pages {
-    let row = object_at(value, "page", ["id", "slots"])
-    spec.push({
-      id: text_at(row, "id"),
-      slots: read_slots(required(row, "slots")),
-    })
-  }
   let timing = read_timing(obj)
   let phase = match obj.get("phase") {
     Some(number) => Some(natural(number, "phase"))
@@ -153,7 +162,7 @@ fn read(text : String) -> Request raise {
     None => None
   }
   {
-    layout: @scan.compile(spec),
+    layout: read_pages(obj),
     page: text_at(obj, "page"),
     item: text_at(obj, "item"),
     deadline: number_at(obj, "deadline"),

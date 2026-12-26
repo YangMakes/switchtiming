@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "page": "river",
+  "pages": [
+    {
+      "id": "river",
+      "slots": [
+        {
+          "select": "left",
+          "ms": 1000
+        },
+        {
+          "select": "centre",
+          "ms": 1000
+        },
+        {
+          "select": "right",
+          "ms": 1000
+        },
+        {
+          "select": "centre",
+          "ms": 1000
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "at": 0,
+      "select": "left"
+    },
+    {
+      "at": 999,
+      "select": "left"
+    },
+    {
+      "at": 1000,
+      "select": "left"
+    },
+    {
+      "at": 1001,
+      "select": "centre"
+    },
+    {
+      "at": 2000,
+      "select": "right"
+    },
+    {
+      "at": 3000,
+      "select": "centre"
+    },
+    {
+      "at": 4000,
+      "select": "left"
+    }
+  ]
+}

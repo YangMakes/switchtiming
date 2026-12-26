@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { audit, balance } from "../docs/assets/engine.mjs";
+import { audit, balance, trace } from "../docs/assets/engine.mjs";
 import { check } from "../tools/audit.mjs";
 
 const cwd = fileURLToPath(new URL("../", import.meta.url));
@@ -162,7 +162,7 @@ test("rebalancing a four-stop cycle returns two independently checkable bounds",
   const answer = JSON.parse(expected);
   assert.deepEqual(answer.durations, [1500, 500, 1500, 500]);
   verify(request, answer);
-  assert.deepEqual(await check(text, true), { json: expected, code: 0 });
+  assert.deepEqual(await check(text, "balance"), { json: expected, code: 0 });
   for (const result of [run(["--balance", "examples/balance.json"]), run(["--balance", "-"], text)]) {
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stdout, expected + "\n");
@@ -195,5 +195,43 @@ test("check proofs with wide arithmetic, missing old windows and repeated item n
       request.deadlines = Object.fromEntries(names.map(k => [k, deadline]));
       verify(request, JSON.parse(balance(JSON.stringify(request))));
     }
+  }
+});
+
+test("unadjusted trace decides exit status, even if another offset fits", async () => {
+  const example = read("trace");
+  const expected = trace(example);
+  const original = JSON.parse(expected);
+  assert.equal(original.status, "inconsistent");
+  assert.equal(original.best, 6);
+  assert.equal(original.first_mismatch.at, 1000);
+  assert.deepEqual(original.first_mismatch.expected, { select: "centre" });
+  const file = run(["--trace", "examples/trace.json"]);
+  assert.equal(file.status, 1);
+  assert.equal(file.stdout, expected + "\n");
+  const spec = JSON.parse(example);
+  spec.samples[2].select = "centre";
+  for (const delay of [0, 3, 2000]) {
+    const samples = spec.samples.map(x => ({ ...x, at: x.at + delay }));
+    const input = JSON.stringify({ ...spec, samples });
+    const { code, json } = await check(input, "trace");
+    const report = JSON.parse(json);
+    const result = run(["--trace", "-"], input);
+    assert.equal(code, delay ? 1 : 0);
+    assert.equal(result.status, code);
+    assert.equal(result.stdout, json + "\n");
+    assert.equal(report.status, delay ? "shifted" : "pass");
+    assert.equal(report.shift, delay === 2000 ? 2000 : delay === 0 ? 0 : -delay);
+    assert.equal(report.best, samples.length);
+  }
+});
+
+test("inconsistent evidence differs from invalid traces", () => {
+  const example = JSON.parse(read("trace"));
+  const checkTrace = samples => JSON.parse(trace(JSON.stringify({ ...example, samples })));
+  assert.equal(checkTrace([{ at: 0, enter: "unseen" }]).status, "inconsistent");
+  for (const samples of [[], null, [{ at: -1, select: "left" }], [{ at: 0, ms: 1 }],
+    [{ at: 0, select: "left", enter: "river" }], [...example.samples].reverse()]) {
+    assert.equal(checkTrace(samples).status, "invalid");
   }
 });

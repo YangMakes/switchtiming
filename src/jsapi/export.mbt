@@ -11,3 +11,10 @@ pub fn audit(text : String) -> String {
 pub fn balance(text : String) -> String {
   @wire.balance(text)
 }
+
+///|
+/// Check focus samples and measure their best constant phase alignment.
+#export_name("trace")
+pub fn trace(text : String) -> String {
+  @wire.trace(text)
+}
