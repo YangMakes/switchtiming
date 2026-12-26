@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#113e39" />
+    <meta
+      name="description"
+      content="Test a single-switch menu against input delays. Try a timing change and check a recording locally."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <title>Switch Timing</title>
+    <link rel="icon" type="image/svg+xml" href="./mark.svg" />
+    <link rel="stylesheet" href="./lab.css" />
+    <script type="module" src="./lab.mjs"></script>
+  </head>
+  <body>
+    <a class="skip" href="#work" id="skip">Skip to the experiment</a>
+    <header>
+      <div class="brand"><img src="./mark.svg" width="39" height="39" alt="" />Switch Timing</div>
+      <nav>
+        <button id="language" lang="zh-CN" type="button">中文</button>
+        <a id="source" href="https://github.com/YangMakes/switchtiming" rel="noreferrer">GitHub ↗</a>
+      </nav>
+    </header>
+    <main>
+      <div id="intro"></div>
+      <div id="modes" class="modes"></div>
+      <section id="work" tabindex="-1">
+        <p id="loading">Loading the local engine… / 正在载入本地计算程序…</p>
+        <noscript>Please enable JavaScript or use the command-line tool.</noscript>
+      </section>
+      <div id="notice" role="status" class="sr"></div>
+      <details class="custom" id="custom">
+        <summary id="advanced">Check your own JSON</summary>
+        <div id="custom-body">
+          <p id="privacy"></p>
+          <div class="toolbar">
+            <label
+              ><span id="mode-label"></span>
+              <select id="kind">
+                <option value="audit">audit</option>
+                <option value="balance">balance</option>
+                <option value="trace">trace</option>
+              </select>
+            </label>
+            <button type="button" id="use"></button>
+            <label
+              ><span id="upload-label"></span><input type="file" id="file" accept=".json,application/json"
+            /></label>
+          </div>
+          <div class="panes">
+            <label
+              ><span id="request-label"></span>
+              <textarea
+                rows="12"
+                id="request"
+                spellcheck="false"
+                autocomplete="off"
+                autocapitalize="none"
+                dir="ltr"
+              ></textarea>
+            </label>
+            <label
+              ><span id="response-label"></span>
+              <textarea rows="12" id="response" readonly spellcheck="false" dir="ltr"></textarea>
+            </label>
+          </div>
+          <div class="toolbar">
+            <button type="button" id="run" class="primary"></button>
+            <button type="button" id="download" disabled></button>
+            <a
+              id="guide"
+              href="https://github.com/YangMakes/switchtiming/blob/main/docs/cli.md"
+              rel="noreferrer"
+              >JSON ↗</a
+            >
+          </div>
+          <p id="diagnostic" role="status"></p>
+        </div>
+      </details>
+    </main>
+    <footer id="foot"></footer>
+  </body>
+</html>
