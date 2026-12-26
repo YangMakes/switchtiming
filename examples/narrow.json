@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "page": "panel",
+  "item": "tea",
+  "deadline": 3600,
+  "timing": {
+    "first": 260,
+    "repeat": 340,
+    "delay_min": 40,
+    "delay_max": 180,
+    "settle": 40,
+    "reserve": 40
+  },
+  "pages": [
+    {
+      "id": "panel",
+      "slots": [
+        {
+          "enter": "drinks",
+          "ms": 220
+        },
+        {
+          "select": "rest",
+          "ms": 840
+        },
+        {
+          "select": "next",
+          "ms": 840
+        }
+      ]
+    },
+    {
+      "id": "drinks",
+      "slots": [
+        {
+          "select": "water",
+          "ms": 880
+        },
+        {
+          "select": "tea",
+          "ms": 920
+        },
+        {
+          "enter": "panel",
+          "ms": 750
+        }
+      ]
+    }
+  ]
+}

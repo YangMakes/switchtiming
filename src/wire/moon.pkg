@@ -1,0 +1,8 @@
+import {
+  "YangMakes/switchtiming" @scan,
+  "moonbitlang/core/json",
+}
+
+import {
+  "moonbitlang/core/debug",
+} for "test"

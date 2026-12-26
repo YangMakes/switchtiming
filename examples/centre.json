@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "page": "river",
+  "item": "centre",
+  "deadline": 2000,
+  "timing": {
+    "first": 200,
+    "repeat": 250,
+    "delay_min": 40,
+    "delay_max": 140,
+    "settle": 50,
+    "reserve": 50
+  },
+  "pages": [
+    {
+      "id": "river",
+      "slots": [
+        {
+          "select": "left",
+          "ms": 1000
+        },
+        {
+          "select": "centre",
+          "ms": 1000
+        },
+        {
+          "select": "right",
+          "ms": 1000
+        },
+        {
+          "select": "centre",
+          "ms": 1000
+        }
+      ]
+    }
+  ]
+}

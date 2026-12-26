@@ -9,3 +9,5 @@ do
   moon build --frozen --deny-warn --target "$backend"
   moon test --frozen --deny-warn --target "$backend"
 done
+node tools/build.mjs
+node --test tests/cli.test.mjs

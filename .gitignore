@@ -4,3 +4,5 @@
 /.moonagent/
 .DS_Store
 *.log
+/docs/assets/engine.mjs
+/docs/assets/*.json

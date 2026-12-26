@@ -6,6 +6,15 @@ Take a 110 ms focus slot. Reserve 13 ms at its start and 7 ms at its end. An inp
 
 开发者可以检查每个操作能否留出足够的响应时间。输入延迟和前后缓冲都以整数毫秒建模。这个工具适合排查菜单、沟通面板或小游戏中的时间问题。实际体验仍需请使用者测试。
 
+## Check a real request
+
+```sh
+node tools/build.mjs
+node tools/audit.mjs examples/panel.json
+```
+
+Use [the CLI and JavaScript guide](docs/cli.md) for JSON fields, input validation, exit codes and replay options. The thin Node.js wrapper needs Node 20 or newer. The pure MoonBit package has no Node dependency.
+
 ## Try the model
 
 With the [MoonBit toolchain](https://www.moonbitlang.com/download/) installed, run the examples in [the test suite](src/windows_test.mbt).
