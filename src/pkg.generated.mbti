@@ -17,6 +17,7 @@ pub(all) suberror InputError {
   UnknownItem(String)
   InvalidPhase(Int32)
   InvalidQuery(String)
+  InvalidRoute(Int32, String)
 }
 
 // Types and methods
@@ -26,11 +27,46 @@ pub(all) enum Action {
   Enter(String)
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) struct Barrier {
+  page : String
+  window : Window
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Coverage {
+  on_time : Int32
+  total : Int32
+  misses : Array[Interval]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Diagnosis {
+  Available
+  Disconnected
+  Blocked(Array[Barrier])
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Hit {
+  page : String
+  phase : Int32
+  at : Int32
+  action : Action
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Interval {
+  start : Int32
+  stop : Int32
+}
+
 type Layout
 pub fn Layout::focus(Self, String, Int32) -> Action raise InputError
 pub fn Layout::items(Self) -> Array[String]
 pub fn Layout::pages(Self) -> Array[String]
 pub fn Layout::period(Self, String) -> Int32 raise InputError
+pub fn Layout::plan(Self, String, String, Timing) -> Plan raise InputError
 pub fn Layout::windows(Self, String, Timing) -> Array[Window] raise InputError
 
 #derive(Eq, @debug.Debug)
@@ -39,10 +75,57 @@ pub(all) struct Page {
   slots : Array[Slot]
 }
 
+type Plan
+pub fn Plan::coverage(Self, Int32) -> Coverage raise InputError
+pub fn Plan::diagnose(Self) -> Diagnosis
+pub fn Plan::item(Self) -> String
+pub fn Plan::latency(Self, Int32) -> Int32? raise InputError
+pub fn Plan::period(Self) -> Int32
+pub fn Plan::reachable(Self) -> Bool
+pub fn Plan::replay(Self, Int32, Route, Array[Int32]) -> Array[Hit] raise InputError
+pub fn Plan::route(Self, Int32) -> Route? raise InputError
+pub fn Plan::spans(Self) -> Array[Span]
+pub fn Plan::summary(Self) -> Summary?
+pub fn Plan::verify(Self, Int32, Route) -> Unit raise InputError
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Press {
+  page : String
+  phase : Int32
+  wait : Int32
+  earliest : Int32
+  latest : Int32
+  action : Action
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Route {
+  earliest : Int32
+  latest : Int32
+  steps : Array[Press]
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Slot {
   action : Action
   ms : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Span {
+  start : Int32
+  stop : Int32
+  value : Int32
+  falling : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Summary {
+  best : Int32
+  median : Int32
+  p95 : Int32
+  worst : Int32
+  worst_phase : Int32
 }
 
 #derive(Eq, @debug.Debug)

@@ -55,6 +55,7 @@ pub(all) suberror InputError {
   UnknownItem(String)
   InvalidPhase(Int32)
   InvalidQuery(String)
+  InvalidRoute(Int32, String)
 }
 
 ///|

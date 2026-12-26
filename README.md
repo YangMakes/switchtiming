@@ -38,7 +38,19 @@ A page repeats indefinitely. Each slot includes its start and excludes its end. 
 
 For each continuous focus run, `safe_start` and `safe_width` describe the circular band of **earliest arrival** phases for which every possible arrival belongs to the same action, clear of both margins. `shortfall` measures how much longer the run needs to be to fit one such instant. `Layout::focus` reads the action at elapsed time using a binary search over runs.
 
-The current module handles page compilation, focus lookup and per-run diagnostics. Work in progress includes deadline analysis across page transitions, an independent small-case oracle, and an interactive example. The [public interface](src/pkg.generated.mbti) and [tests](src) describe the current API.
+## Check a deadline
+
+```moonbit
+let plan = layout.plan("bar", "send", timing)
+let result = plan.coverage(150)
+let worst = plan.summary().unwrap().worst_phase
+let route = plan.route(worst).unwrap()
+plan.verify(worst, route)
+```
+
+Use `plan.diagnose()` to distinguish an unreachable item from a blocked focus window before unwrapping optional results. The graph can contain submenus, repeated items, cycles and resets. The planner minimizes the worst guaranteed time, then the press count. Every page change is observed before the next press is scheduled.
+
+For a worked example, the proof and the input limits, see [the timing model](docs/model.md). The [public interface](src/pkg.generated.mbti) lists all types and methods. Run `sh tools/check.sh` to check four backends. A separate [per-tick reference](src/oracle_test.mbt) checks the fast algorithm across 16,552 initial phases.
 
 ## Scope and license
 
