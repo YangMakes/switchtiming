@@ -15,6 +15,14 @@ node tools/audit.mjs examples/panel.json
 
 Use [the CLI and JavaScript guide](docs/cli.md) for JSON fields, input validation, exit codes and replay options. The thin Node.js wrapper needs Node 20 or newer. The pure MoonBit package has no Node dependency.
 
+## Keep the four-second rotation
+
+```sh
+node tools/audit.mjs --balance examples/balance.json
+```
+
+A highlight visits left, centre, right, centre for 1000 ms each. The two sides can miss their sample deadlines by 500 ms. Redistributing the same four seconds to 1500, 500, 1500 and 500 ms brings both sides on time. The centre's worst time rises from 1540 to 2040 ms. [Inspect the trade-off and verify the optimality proof](docs/balancing.md).
+
 ## Try the model
 
 With the [MoonBit toolchain](https://www.moonbitlang.com/download/) installed, run the examples in [the test suite](src/windows_test.mbt).

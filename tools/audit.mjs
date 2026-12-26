@@ -22,9 +22,9 @@ function readInput(name) {
   }
 }
 
-export async function check(input) {
-  const { audit } = await import("../docs/assets/engine.mjs");
-  const json = audit(input);
+export async function check(input, tune = false) {
+  const { audit, balance } = await import("../docs/assets/engine.mjs");
+  const json = tune ? balance(input) : audit(input);
   const status = JSON.parse(json).status;
   return { json, code: status === "pass" ? 0 : status === "invalid" ? 2 : 1 };
 }
@@ -32,9 +32,13 @@ export async function check(input) {
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   try {
     const args = process.argv.slice(2);
-    if (args.length !== 1) throw new Error("Usage: node tools/audit.mjs <REQUEST.json|->");
+    const tune = args[0] === "--balance";
+    if (tune) args.shift();
+    if (args.length !== 1 || args[0].startsWith("--")) {
+      throw new Error("Usage: node tools/audit.mjs [--balance] <REQUEST.json|->");
+    }
     const bytes = readInput(args[0]);
-    const { json, code } = await check(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    const { json, code } = await check(new TextDecoder("utf-8", { fatal: true }).decode(bytes), tune);
     process.stdout.write(json + "\n");
     process.exitCode = code;
   } catch (error) {

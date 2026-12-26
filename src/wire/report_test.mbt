@@ -90,3 +90,56 @@ test "a missing deadline and an unreachable action have different results" {
   guard blocked["barriers"] is Array(cut) else { fail("missing diagnostic") }
   @debug.assert_eq(cut.length(), 1)
 }
+
+///|
+let flat : String =
+  #|{"version":1,
+  #| "slots":[{"item":"茶","ms":7,"low":6,"high":20},{"item":"水","ms":13,"low":6,"high":20}],
+  #| "deadlines":{"茶":17,"水":17},
+  #| "timing":{"first":2,"repeat":0,"delay_min":1,"delay_max":3,"settle":0,"reserve":0}}
+
+///|
+fn proposed(input : String) -> Map[String, Json] raise {
+  guard @json.parse(@wire.balance(input)[:]) is Object(fields) else {
+    fail("missing allocation report")
+  }
+  fields
+}
+
+///|
+test "wire balance returns a checked allocation or an explicit infeasibility witness" {
+  let p = proposed(flat)
+  @debug.assert_eq(p["status"], Json::string("pass"))
+  @debug.assert_eq(p["durations"], Json::array([10, 10]))
+  @debug.assert_eq(p["max_lateness"], Json::number(0))
+  @debug.assert_eq(p["peak_change"], Json::number(3))
+  let late = proposed(flat.replace(old="\"茶\":17", new="\"茶\":15"))
+  @debug.assert_eq(late["status"], Json::string("miss"))
+  @debug.assert_eq(late["max_lateness"], Json::number(1))
+  let bad = proposed(flat.replace(old="\"reserve\":0", new="\"reserve\":8"))
+  @debug.assert_eq(bad["status"], Json::string("impossible"))
+  guard bad["conflict"] is Array(chain) else { fail("missing proof") }
+  assert_true(chain.length() > 0)
+  assert_false(bad.contains("durations"))
+}
+
+///|
+test "balance uses the same exact integer and identifier checks as audit" {
+  for
+    input in [
+      base,
+      "{}",
+      flat.replace(old="\"茶\":17", new="\"茶\":17.0"),
+      flat.replace(old="\"茶\":17", new="\"茶\":17,\"茶\":20"),
+      flat.replace(old="\"茶\":17", new="\"果\":17"),
+      flat.replace(old="\"茶\":17", new="\"茶\":17,\"果\":20"),
+      flat.replace(old="\"high\":20", new="\"high\":4"),
+      flat.replace(old="\"ms\":7", new="\"ms\":1,\"enter\":\"A\""),
+      flat.replace(old="\"item\":\"水\"", new="\"item\":\"茶\""),
+      flat.replace(old="\"slots\":[", new="\"slots\":false,\"other\":["),
+    ] {
+    let report = proposed(input)
+    @debug.assert_eq(report["status"], Json::string("invalid"))
+    assert_false(report.contains("conflict"))
+  }
+}

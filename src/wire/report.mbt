@@ -140,7 +140,12 @@ fn invalid(message : String) -> Json {
 /// status pass, miss, blocked, disconnected or invalid. The route defaults
 /// to the worst starting phase, with maximum latency for each press.
 pub fn audit(text : String) -> String {
-  let result = report(read(text)) catch {
+  respond(() => report(read(text)))
+}
+
+///|
+fn respond(work : () -> Json raise) -> String {
+  let result = work() catch {
     BadRequest(reason) => invalid(reason)
     @scan.InvalidLayout(reason) => invalid(reason)
     @scan.InvalidTiming(reason) => invalid(reason)

@@ -4,6 +4,8 @@ package "YangMakes/switchtiming/wire"
 // Values
 pub fn audit(String) -> String
 
+pub fn balance(String) -> String
+
 // Errors
 
 // Types and methods

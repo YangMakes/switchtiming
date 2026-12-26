@@ -8,6 +8,8 @@ node tools/audit.mjs examples/panel.json
 node tools/audit.mjs - < examples/river.json > report.json
 ```
 
+To redistribute dwell on a flat page, use [the balance command](balancing.md) and its separate request format.
+
 The last command exits 1 because the example has late starts. Read the report even in that case.
 
 | Status | Exit | Meaning |

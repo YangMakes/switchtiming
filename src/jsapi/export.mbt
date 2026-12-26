@@ -4,3 +4,10 @@
 pub fn audit(text : String) -> String {
   @wire.audit(text)
 }
+
+///|
+/// Reallocate dwell without extending the cycle.
+#export_name("balance")
+pub fn balance(text : String) -> String {
+  @wire.balance(text)
+}

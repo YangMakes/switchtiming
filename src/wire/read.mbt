@@ -93,7 +93,7 @@ fn read_slots(raw : Json) -> Array[@scan.Slot] raise BadRequest {
 }
 
 ///|
-fn read(text : String) -> Request raise {
+fn parse_text(text : String) -> Json raise BadRequest {
   if text.length() > 1048576 {
     raise BadRequest("request exceeds 1048576 UTF-16 units")
   }
@@ -104,6 +104,27 @@ fn read(text : String) -> Request raise {
   ) catch {
     _ => raise BadRequest("invalid JSON, duplicate field or excessive nesting")
   }
+  raw
+}
+
+///|
+fn read_timing(obj : Map[String, Json]) -> @scan.Timing raise BadRequest {
+  let params = object_at(required(obj, "timing"), "timing", [
+    "first", "repeat", "delay_min", "delay_max", "settle", "reserve",
+  ])
+  {
+    first: number_at(params, "first"),
+    repeat: number_at(params, "repeat"),
+    delay_min: number_at(params, "delay_min"),
+    delay_max: number_at(params, "delay_max"),
+    settle: number_at(params, "settle"),
+    reserve: number_at(params, "reserve"),
+  }
+}
+
+///|
+fn read(text : String) -> Request raise {
+  let raw = parse_text(text)
   let obj = object_at(raw, "request", [
     "version", "pages", "page", "item", "timing", "deadline", "phase", "delays",
   ])
@@ -121,17 +142,7 @@ fn read(text : String) -> Request raise {
       slots: read_slots(required(row, "slots")),
     })
   }
-  let params = object_at(required(obj, "timing"), "timing", [
-    "first", "repeat", "delay_min", "delay_max", "settle", "reserve",
-  ])
-  let timing : @scan.Timing = {
-    first: number_at(params, "first"),
-    repeat: number_at(params, "repeat"),
-    delay_min: number_at(params, "delay_min"),
-    delay_max: number_at(params, "delay_max"),
-    settle: number_at(params, "settle"),
-    reserve: number_at(params, "reserve"),
-  }
+  let timing = read_timing(obj)
   let phase = match obj.get("phase") {
     Some(number) => Some(natural(number, "phase"))
     None => None

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "slots": [
+    {
+      "item": "left",
+      "ms": 1000,
+      "low": 400,
+      "high": 2000
+    },
+    {
+      "item": "centre",
+      "ms": 1000,
+      "low": 400,
+      "high": 2000
+    },
+    {
+      "item": "right",
+      "ms": 1000,
+      "low": 400,
+      "high": 2000
+    },
+    {
+      "item": "centre",
+      "ms": 1000,
+      "low": 400,
+      "high": 2000
+    }
+  ],
+  "deadlines": {
+    "left": 3040,
+    "centre": 2040,
+    "right": 3040
+  },
+  "timing": {
+    "first": 200,
+    "repeat": 250,
+    "delay_min": 40,
+    "delay_max": 140,
+    "settle": 50,
+    "reserve": 50
+  }
+}
