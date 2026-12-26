@@ -1,5 +1,0 @@
-import {
-  "YangMakes/switchtiming/wire",
-}
-
-pkgtype(kind: "foreign_library")
