@@ -1,0 +1,72 @@
+// Generated file, DON'T EDIT IT
+package "YangMakes/switchtiming"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn compile(Array[Page]) -> Layout raise InputError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror InputError {
+  InvalidLayout(String)
+  InvalidTiming(String)
+  UnknownPage(String)
+  UnknownItem(String)
+  InvalidPhase(Int32)
+  InvalidQuery(String)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Action {
+  Select(String)
+  Enter(String)
+}
+
+type Layout
+pub fn Layout::focus(Self, String, Int32) -> Action raise InputError
+pub fn Layout::items(Self) -> Array[String]
+pub fn Layout::pages(Self) -> Array[String]
+pub fn Layout::period(Self, String) -> Int32 raise InputError
+pub fn Layout::windows(Self, String, Timing) -> Array[Window] raise InputError
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Page {
+  id : String
+  slots : Array[Slot]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Slot {
+  action : Action
+  ms : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Timing {
+  first : Int32
+  repeat : Int32
+  delay_min : Int32
+  delay_max : Int32
+  settle : Int32
+  reserve : Int32
+}
+pub fn Timing::check(Self) -> Unit raise InputError
+pub fn Timing::instant() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Window {
+  action : Action
+  start : Int32
+  width : Int32
+  safe_start : Int32
+  safe_width : Int32
+  shortfall : Int32
+}
+
+// Type aliases
+
+// Traits

@@ -1,2 +1,47 @@
-# switchtiming
-A pure MoonBit timing analyzer for single-switch scanning in menus, communication boards and games.
+# Switch Timing · 单键扫描时序分析
+
+A MoonBit library for developers of single-switch menus and timed games. Focus advances by itself. One press chooses the highlighted action. **Will the intended action still have focus when the input arrives?**
+
+Take a 110 ms focus slot. Reserve 13 ms at its start and 7 ms at its end. An input takes 11–100 ms to arrive. A press issued at 2 ms can land anywhere from 13 to 102 ms, inclusive. That is the only safe issuance time. Shorten that slot by just 1 ms and there is none.
+
+开发者可以检查每个操作能否留出足够的响应时间。输入延迟和前后缓冲都以整数毫秒建模。这个工具适合排查菜单、沟通面板或小游戏中的时间问题。实际体验仍需请使用者测试。
+
+## Try the model
+
+With the [MoonBit toolchain](https://www.moonbitlang.com/download/) installed, run the examples in [the test suite](src/windows_test.mbt).
+
+```sh
+moon check --frozen --deny-warn
+moon test --frozen --target wasm-gc
+moon test --frozen --target js
+moon test --frozen --target native
+```
+
+```moonbit
+let layout = @switchtiming.compile([
+  { id: "bar", slots: [
+      { action: Select("send"), ms: 110 },
+      { action: Select("skip"), ms: 109 },
+  ] },
+])
+let timing : @switchtiming.Timing = {
+  first: 2, repeat: 3, delay_min: 11, delay_max: 100, settle: 13, reserve: 7,
+}
+let windows = layout.windows("bar", timing)
+// windows[0].safe_width == 1
+// windows[1].shortfall == 1
+```
+
+## What a window means
+
+A page repeats indefinitely. Each slot includes its start and excludes its end. Repeating the same action in adjacent slots keeps focus continuous, even across the seam. A constant page never changes focus.
+
+For each continuous focus run, `safe_start` and `safe_width` describe the circular band of **earliest arrival** phases for which every possible arrival belongs to the same action, clear of both margins. `shortfall` measures how much longer the run needs to be to fit one such instant. `Layout::focus` reads the action at elapsed time using a binary search over runs.
+
+The current module handles page compilation, focus lookup and per-run diagnostics. Work in progress includes deadline analysis across page transitions, an independent small-case oracle, and an interactive example. The [public interface](src/pkg.generated.mbti) and [tests](src) describe the current API.
+
+## Scope and license
+
+This is an original implementation with no third-party runtime dependencies. It models a discrete scanner and developer-supplied timing bounds. It does not measure a person's ability or certify accessibility. Development uses AI assistance for implementation, testing and documentation.
+
+[MIT](LICENSE)
