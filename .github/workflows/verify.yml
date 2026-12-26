@@ -1,0 +1,55 @@
+name: Verify public revision
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Fetch the selected public snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/$GITHUB_SHA" -o "$RUNNER_TEMP/source.tar.gz"
+          tar -xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1
+          echo "Checking $GITHUB_SHA"
+
+      - name: Verify and unpack the pinned MoonBit toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          version='1.0.0-rc3%2B59b6157b9'
+          base=https://cli.moonbitlang.com
+          curl -fsSL --retry 3 "$base/binaries/$version/moonbit-linux-x86_64.tar.gz" -o moon.tar.gz
+          curl -fsSL --retry 3 "$base/cores/core-$version.tar.gz" -o core.tar.gz
+          echo '578dae6dfa7abb5d2a3e7c5072457daeacfeb0ae025623a987a576d43cc10e74  moon.tar.gz' | sha256sum -c -
+          echo '29b5deb23d0deee17dfac59f71a68e74df41d5c6fc3a94a8029a50404c88c5e8  core.tar.gz' | sha256sum -c -
+          export MOON_HOME="$RUNNER_TEMP/moon"
+          mkdir -p "$MOON_HOME"
+          tar -xzf moon.tar.gz -C "$MOON_HOME"
+          tar -xzf core.tar.gz -C "$MOON_HOME/lib"
+          chmod +x "$MOON_HOME"/bin/* "$MOON_HOME/bin/internal/tcc"
+          export PATH="$MOON_HOME/bin:$PATH"
+          moon version --all
+          moon -C "$MOON_HOME/lib/core" bundle --warn-list -a --all
+          echo "MOON_HOME=$MOON_HOME" >> "$GITHUB_ENV"
+          echo "$MOON_HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Check formatting, four backends and the JSON clients
+        run: |
+          node --version
+          sh tools/check.sh
+          moon package --frozen --list
+
+      - name: Exercise the DOM when web tests are present
+        shell: bash
+        run: |
+          set -euo pipefail
+          if test -f qa/ui.test.mjs; then
+            npm ci --prefix qa --ignore-scripts --no-audit --no-fund
+            node --test qa/ui.test.mjs
+          fi
